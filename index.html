@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RamadanKu – Timer Buka Puasa Otomatis</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-moon">☽</span>
+        <span class="logo-text">RamadanKu</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-tagline">Timer Buka Puasa Otomatis</span>
+        <button class="dark-toggle" id="darkToggle" title="Dark / Light Mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO + CLOCK -->
+  <header class="hero">
+    <div class="stars" id="stars"></div>
+    <div class="hero-glow left"></div>
+    <div class="hero-glow right"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Ramadan 1446 H</p>
+      <h1 class="hero-arabic">رَمَضَان كَرِيم</h1>
+      <div class="live-clock">
+        <span id="clockTime">00:00:00</span>
+        <span id="clockDate">—</span>
+      </div>
+    </div>
+    <div class="hero-silhouette"></div>
+  </header>
+
+  <!-- PILIH DAERAH -->
+  <section class="section select-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">📍 Pilih Daerahmu</span>
+        <h2>Timer Otomatis Sesuai Kotamu</h2>
+        <p>Pilih provinsi lalu kota — timer & jadwal langsung tampil tanpa perlu klik lagi</p>
+      </div>
+
+      <div class="select-row">
+        <div class="select-wrap">
+          <label><i class="fa fa-map"></i> Provinsi</label>
+          <select id="selProvinsi" class="sel">
+            <option value="">— Pilih Provinsi —</option>
+            <option value="jabar">Jawa Barat</option>
+            <option value="jateng">Jawa Tengah</option>
+            <option value="jatim">Jawa Timur</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label><i class="fa fa-city"></i> Kota</label>
+          <select id="selKota" class="sel" disabled>
+            <option value="">— Pilih Kota —</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- HASIL LANGSUNG -->
+      <div class="result-area" id="resultArea" style="display:none">
+
+        <!-- Status Banner -->
+        <div class="status-banner" id="statusBanner">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">—</span>
+        </div>
+
+        <!-- Countdown Besar -->
+        <div class="countdown-card" id="countdownCard">
+          <p class="cd-label" id="cdLabel">Menuju Buka Puasa</p>
+          <div class="cd-digits">
+            <div class="cd-block"><span id="cdH">--</span><small>Jam</small></div>
+            <div class="cd-colon">:</div>
+            <div class="cd-block"><span id="cdM">--</span><small>Menit</small></div>
+            <div class="cd-colon">:</div>
+            <div class="cd-block"><span id="cdS">--</span><small>Detik</small></div>
+          </div>
+          <p class="cd-note" id="cdNote">—</p>
+        </div>
+
+        <!-- Jadwal Hari Ini -->
+        <div class="jadwal-strip">
+          <div class="jadwal-item" id="ji-imsak">
+            <i class="fa fa-moon"></i>
+            <span class="ji-label">Imsak</span>
+            <span class="ji-time" id="t-imsak">--:--</span>
+          </div>
+          <div class="jadwal-item" id="ji-subuh">
+            <i class="fa fa-star"></i>
+            <span class="ji-label">Subuh</span>
+            <span class="ji-time" id="t-subuh">--:--</span>
+          </div>
+          <div class="jadwal-item" id="ji-zuhur">
+            <i class="fa fa-sun"></i>
+            <span class="ji-label">Zuhur</span>
+            <span class="ji-time" id="t-zuhur">--:--</span>
+          </div>
+          <div class="jadwal-item" id="ji-ashar">
+            <i class="fa fa-cloud-sun"></i>
+            <span class="ji-label">Ashar</span>
+            <span class="ji-time" id="t-ashar">--:--</span>
+          </div>
+          <div class="jadwal-item highlight" id="ji-maghrib">
+            <i class="fa fa-star-and-crescent"></i>
+            <span class="ji-label">Maghrib / Buka</span>
+            <span class="ji-time" id="t-maghrib">--:--</span>
+          </div>
+          <div class="jadwal-item" id="ji-isya">
+            <i class="fa fa-moon"></i>
+            <span class="ji-label">Isya</span>
+            <span class="ji-time" id="t-isya">--:--</span>
+          </div>
+        </div>
+
+        <p class="jadwal-disclaimer">
+          <i class="fa fa-circle-info"></i> Waktu estimasi berdasarkan data Kemenag RI. Selalu cek jadwal resmi setempat.
+        </p>
+
+        <!-- ── ALARM PANEL ── -->
+        <div class="alarm-panel" id="alarmPanel">
+          <div class="alarm-panel-top">
+            <div class="alarm-panel-title">
+              <i class="fa fa-bell"></i>
+              <span>Alarm Buka Puasa</span>
+            </div>
+            <span class="alarm-status-chip" id="alarmChip">⚫ Nonaktif</span>
+          </div>
+
+          <div class="alarm-rows">
+
+            <!-- Toggle Buka (satu-satunya toggle) -->
+            <div class="alarm-row">
+              <div class="alarm-row-left">
+                <span class="ar-icon">🌙</span>
+                <div>
+                  <strong>Alarm Buka Puasa</strong>
+                  <small id="alarmBukaTime">Maghrib: --:--</small>
+                </div>
+              </div>
+              <label class="tog">
+                <input type="checkbox" id="togBuka" checked>
+                <span class="tog-track"></span>
+              </label>
+            </div>
+
+            <!-- Peringatan Awal -->
+            <div class="alarm-row">
+              <div class="alarm-row-left">
+                <span class="ar-icon">⏰</span>
+                <div>
+                  <strong>Peringatan Awal</strong>
+                  <small>Bunyi sebelum waktu tiba</small>
+                </div>
+              </div>
+              <select class="alarm-sel" id="earlyWarn">
+                <option value="0">Tepat waktu</option>
+                <option value="5">5 menit sebelum</option>
+                <option value="10" selected>10 menit sebelum</option>
+                <option value="15">15 menit sebelum</option>
+                <option value="30">30 menit sebelum</option>
+              </select>
+            </div>
+
+            <!-- Volume -->
+            <div class="alarm-row">
+              <div class="alarm-row-left">
+                <span class="ar-icon">🔊</span>
+                <div>
+                  <strong>Volume</strong>
+                  <small id="volLabel">80%</small>
+                </div>
+              </div>
+              <div class="vol-wrap">
+                <i class="fa fa-volume-low"></i>
+                <input type="range" id="volSlider" min="0" max="100" value="80" class="vol-slider">
+                <i class="fa fa-volume-high"></i>
+              </div>
+            </div>
+
+            <!-- Pilih Suara Preset -->
+            <div class="alarm-row">
+              <div class="alarm-row-left">
+                <span class="ar-icon">🎵</span>
+                <div>
+                  <strong>Suara Alarm</strong>
+                  <small>Pilih preset atau musik dari file kamu</small>
+                </div>
+              </div>
+              <div class="sound-btns">
+                <button class="sound-btn active" id="sbAzan"  onclick="setSound('azan',this)">🕌 Azan</button>
+                <button class="sound-btn" id="sbBedug" onclick="setSound('bedug',this)">🥁 Bedug</button>
+                <button class="sound-btn" id="sbSoft"  onclick="setSound('soft',this)">🎼 Nasyid</button>
+              </div>
+            </div>
+
+            <!-- Upload Musik / File Audio -->
+            <div class="alarm-row upload-zone-row">
+              <div class="alarm-row-left">
+                <span class="ar-icon">📂</span>
+                <div>
+                  <strong>Upload Musikmu</strong>
+                  <small>MP3, WAV, AAC, OGG — maks. 30MB per file</small>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button class="btn-upload-main" onclick="document.getElementById('uploadFile').click()">
+                  <i class="fa fa-upload"></i> Pilih File
+                </button>
+                <input type="file" id="uploadFile" accept="audio/*" multiple style="display:none" onchange="handleUpload(event)">
+              </div>
+            </div>
+
+            <!-- Daftar File yang diupload -->
+            <div class="file-list-section" id="fileListSection" style="display:none">
+              <div class="file-list-head">
+                <i class="fa fa-list-music"></i>
+                <span>File Musikmu</span>
+                <small id="fileCount">0 file</small>
+              </div>
+              <div class="file-list" id="fileList">
+                <!-- diisi oleh JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Aksi Alarm -->
+          <div class="alarm-actions">
+            <button class="btn-test" onclick="testAlarm()">
+              <i class="fa fa-bell"></i> Test Alarm
+            </button>
+            <button class="btn-activate" id="btnActivate" onclick="toggleAlarm()">
+              <i class="fa fa-circle-check"></i> Aktifkan Alarm
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALARM RINGING MODAL ── -->
+      <div class="ring-overlay" id="ringOverlay">
+        <div class="ring-box">
+          <div class="ring-bell" id="ringBell">🔔</div>
+          <h3 id="ringTitle">Waktu Buka Puasa!</h3>
+          <p id="ringMsg">Allahu Akbar! Waktunya berbuka puasa 🍉</p>
+          <div class="ring-time" id="ringTime">17:59</div>
+          <button class="btn-dismiss" onclick="dismissAlarm()">
+            <i class="fa fa-stop"></i> Matikan Alarm
+          </button>
+          <button class="btn-snooze" onclick="snoozeAlarm()">
+            <i class="fa fa-clock"></i> Tunda 5 Menit
+          </button>
+        </div>
+      </div>
+
+      <!-- Placeholder sebelum pilih kota -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🌙</div>
+        <p>Pilih provinsi dan kota di atas<br>untuk melihat timer buka puasa otomatis</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TIPS PUASA SEHAT -->
+  <section class="section tips-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">💪 Panduan Puasa</span>
+        <h2>Tips Puasa Sehat Ramadan</h2>
+        <p>Jaga tubuh tetap fit dan ibadah tetap khusyu' sepanjang Ramadan</p>
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-num">01</div>
+          <div class="tip-icon">💧</div>
+          <h4>Minum 8 Gelas Sehari</h4>
+          <p>Bagi konsumsi air secara merata: <strong>2 gelas saat sahur</strong>, 4 gelas antara buka hingga isya, dan 2 gelas sebelum tidur. Hindari minum banyak sekaligus karena membebani ginjal.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">02</div>
+          <div class="tip-icon">🥗</div>
+          <h4>Sahur dengan Gizi Seimbang</h4>
+          <p>Pilih <strong>karbohidrat kompleks</strong> (nasi merah, oats, ubi) agar kenyang lebih lama. Tambahkan protein (telur, ikan, tempe) dan sayuran hijau. Hindari makanan terlalu asin karena bikin cepat haus.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">03</div>
+          <div class="tip-icon">🌙</div>
+          <h4>Buka Puasa Secara Bertahap</h4>
+          <p>Awali dengan <strong>kurma ganjil + air putih</strong>, lalu sholat Maghrib. Setelah itu baru makan besar. Cara ini mencegah lonjakan gula darah tiba-tiba dan menjaga perut tetap nyaman.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">04</div>
+          <div class="tip-icon">🏃</div>
+          <h4>Olahraga di Waktu Tepat</h4>
+          <p>Lakukan olahraga ringan <strong>30–45 menit menjelang buka puasa</strong> atau setelah tarawih. Hindari olahraga berat di siang hari. Jalan kaki, senam ringan, atau yoga cocok dilakukan saat puasa.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">05</div>
+          <div class="tip-icon">😴</div>
+          <h4>Kelola Waktu Tidur</h4>
+          <p>Tidur cukup <strong>6–7 jam per malam</strong> walau harus bangun sahur. Trik: tidur lebih awal setelah isya/tarawih, dan manfaatkan <em>tidur siang 20–30 menit</em> untuk memulihkan energi tanpa mengganggu tidur malam.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">06</div>
+          <div class="tip-icon">☕</div>
+          <h4>Kurangi Kafein Saat Sahur</h4>
+          <p>Kopi dan teh bersifat diuretik — membuat tubuh lebih sering buang air dan cepat dehidrasi. Ganti dengan <strong>susu hangat, air jahe, atau infused water</strong> saat sahur. Kafein boleh dikonsumsi setelah buka puasa.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">07</div>
+          <div class="tip-icon">🚫</div>
+          <h4>Hindari Makanan Berminyak Berlebih</h4>
+          <p>Gorengan dan makanan berminyak saat buka menyebabkan rasa kantuk, mual, dan berat di perut. Prioritaskan <strong>makanan berkuah, kukus, atau bakar</strong>. Sesekali boleh, tapi jangan jadi menu utama setiap hari.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">08</div>
+          <div class="tip-icon">🧘</div>
+          <h4>Jaga Kesehatan Mental</h4>
+          <p>Ramadan bukan hanya soal menahan lapar, tapi juga <strong>emosi dan pikiran</strong>. Perbanyak zikir, baca Qur'an, dan luangkan waktu untuk refleksi diri. Hindari konflik dan media sosial yang memicu stres.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">09</div>
+          <div class="tip-icon">🍉</div>
+          <h4>Konsumsi Buah Segar Saat Buka</h4>
+          <p>Buah-buahan kaya air seperti semangka, melon, dan jeruk sangat baik dikonsumsi saat buka. Selain menghidrasi, kandungan gula alaminya <strong>memulihkan energi dengan cepat</strong> tanpa membebani sistem pencernaan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <span class="logo-moon" style="font-size:28px">☽</span>
+          <span class="logo-text" style="font-size:22px">RamadanKu</span>
+          <p>Timer buka puasa otomatis untuk umat Muslim Indonesia.</p>
+        </div>
+        <div class="footer-note">
+          <p>© 2025 RamadanKu &nbsp;•&nbsp; Ramadan Kareem 🌙</p>
+          <p>Dibuat dengan ❤️ untuk Indonesia</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
